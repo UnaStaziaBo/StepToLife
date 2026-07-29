@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepToLife - Employment Support</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>StepToLife</h1>
+            <p class="subtitle">Your path to a successful career in Slovakia</p>
+        </header>
+
+        <!-- ЭКРАН 1: Чек-ин состояния -->
+        <div class="screen" id="screen-state-check">
+            <div class="screen-content chat-onboarding">
+                <h2>First Conversation With the Assistant</h2>
+                <p class="screen-subtitle">I will ask a few short questions and adapt to your needs</p>
+
+                <div class="onboarding-chat" id="onboarding-chat">
+                    <div class="message assistant">
+                        <p>Hello. I am here to help you step by step.</p>
+                    </div>
+                    <div class="message assistant">
+                        <p>How are you feeling?</p>
+                    </div>
+                </div>
+
+                <div class="onboarding-controls" id="onboarding-controls">
+                    <button class="reply-btn" data-step="mood" data-value="calm" onclick="answerOnboarding('mood', 'calm')">😌 Calm, ready to act</button>
+                    <button class="reply-btn" data-step="mood" data-value="anxious" onclick="answerOnboarding('mood', 'anxious')">😟 Anxious, worried</button>
+                    <button class="reply-btn" data-step="mood" data-value="overwhelmed" onclick="answerOnboarding('mood', 'overwhelmed')">😫 Overwhelmed, struggling</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 2: Выбор проблемы -->
+        <div class="screen" id="screen-problem-choice" style="display:none;">
+            <div class="screen-content">
+                <h2>What Do You Need?</h2>
+                <p class="screen-subtitle">Choose how I can help you</p>
+                
+                <div class="problem-buttons">
+                    <button class="problem-btn active" onclick="selectProblem('jobs')">
+                        <span class="problem-icon">💼</span>
+                        <span class="problem-title">Find a Job</span>
+                        <span class="problem-desc">Resume, search, interview</span>
+                    </button>
+
+                    <button class="problem-btn disabled" onclick="showDemoMessage('documents')">
+                        <span class="problem-icon">🪪</span>
+                        <span class="problem-title">Documents</span>
+                        <span class="problem-desc">Coming soon</span>
+                    </button>
+
+                    <button class="problem-btn disabled" onclick="showDemoMessage('language')">
+                        <span class="problem-icon">🌍</span>
+                        <span class="problem-title">Slovak Language</span>
+                        <span class="problem-desc">Coming soon</span>
+                    </button>
+
+                    <button class="problem-btn disabled" onclick="showDemoMessage('housing')">
+                        <span class="problem-icon">🏠</span>
+                        <span class="problem-title">Housing</span>
+                        <span class="problem-desc">Coming soon</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 3: Интервью и план -->
+        <div class="screen" id="screen-career-chat" style="display:none;">
+            <div class="screen-content">
+                <h2>Short Interview</h2>
+                <p class="screen-subtitle">I will ask a few short questions and then build a personalized plan</p>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="career-chat"></div>
+
+                    <div class="chat-input-area">
+                        <div class="input-group">
+                            <input type="text" id="career-input" class="chat-input" placeholder="Type your answer..." />
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('career-input')" aria-label="Use voice input">🎤</button>
+                            <button class="send-btn" onclick="sendCareerMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 4: Изучение языка (отдельно от вкладок маршрута) -->
+        <div class="screen" id="screen-language-chat" style="display:none;">
+            <div class="screen-content">
+                <h2>Language Learning</h2>
+                <p class="screen-subtitle">A short live chat with the first basic lesson</p>
+
+                <button class="action-btn secondary" onclick="goBackToCareerChat()">← Back to questions</button>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="language-chat">
+                        <div class="message assistant">
+                            <p>Hi, I can help you learn Slovak. Ready to start?</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="input-group">
+                            <input type="text" id="language-input" class="chat-input" placeholder="Type: yes / help me start speaking Slovak" />
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('language-input')" aria-label="Use voice input">🎤</button>
+                            <button class="send-btn" onclick="sendLanguageMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 5: Резюме (отдельный блок) -->
+        <div class="screen" id="screen-resume-chat" style="display:none;">
+            <div class="screen-content">
+                <h2>Resume Creation</h2>
+                <p class="screen-subtitle">Help with preparing your resume for the Slovak job market</p>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="resume-chat">
+                        <div class="message assistant">
+                            <p>Hello! I will help you create a simple resume. Let's start with your basic information. What is your name?</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="input-group">
+                            <input type="text" id="resume-input" class="chat-input" placeholder="Enter information..." />
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('resume-input')" aria-label="Use voice input">🎤</button>
+                            <button class="send-btn" onclick="sendResumeMessage()">Send</button>
+                        </div>
+                        <button class="action-btn" onclick="generatePDF()" id="pdf-btn" style="display:none;">📥 Download Resume (PDF)</button>
+                        <button class="action-btn resume-complete-btn" onclick="stepComplete(1)">✅ Resume completed</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКИ ДЛЯ ШАГОВ МАРШРУТА -->
+        <div class="tabs-container" id="tabs-container" style="display:none;">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="jobs-step">1. Search</button>
+                <button class="tab-btn" data-tab="interview-step">2. Interview</button>
+                <button class="tab-btn" data-tab="initial">General</button>
+            </div>
+
+            <!-- Шаг 1: Поиск работы -->
+            <div class="tab-content active" id="jobs-step">
+                <div class="tab-header">
+                    <h2>Job Search</h2>
+                    <p>Where to find vacancies in Slovakia</p>
+                </div>
+
+                <div class="jobs-info">
+                    <div class="info-card">
+                        <h3>🌐 Main websites</h3>
+                        <ul>
+                            <li><strong>profesia.sk</strong> — major job portal</li>
+                            <li><strong>jobs.sk</strong> — category-based search</li>
+                            <li><strong>linkedin.com</strong> — professional network</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>📝 Search tips</h3>
+                        <ul>
+                            <li>Look for jobs that match your experience</li>
+                            <li>Save listings you are interested in</li>
+                            <li>Apply to multiple positions at once</li>
+                            <li>Use prepared phrases from the previous step</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="action-btn" onclick="stepComplete(3)">✅ I understand where to search</button>
+            </div>
+
+            <!-- Шаг 2: Подготовка к собеседованию -->
+            <div class="tab-content" id="interview-step">
+                <div class="tab-header">
+                    <h2>Interview Preparation</h2>
+                    <p>How to behave during an interview</p>
+                </div>
+
+                <div class="interview-checklist">
+                    <div class="checklist-card">
+                        <h3>✅ Before the interview</h3>
+                        <ul>
+                            <li>☐ Print copies of your resume</li>
+                            <li>☐ Check the address and interview time</li>
+                            <li>☐ Arrive 10 minutes early</li>
+                            <li>☐ Charge your phone</li>
+                        </ul>
+                    </div>
+
+                    <div class="checklist-card">
+                        <h3>😊 During the interview</h3>
+                        <ul>
+                            <li>☐ Maintain eye contact</li>
+                            <li>☐ Give a firm but gentle handshake</li>
+                            <li>☐ Listen carefully</li>
+                            <li>☐ Answer honestly and briefly</li>
+                        </ul>
+                    </div>
+
+                    <div class="checklist-card">
+                        <h3>💬 If it feels difficult</h3>
+                        <ul>
+                            <li>☐ Speak more slowly if needed</li>
+                            <li>☐ Ask for clarification before answering</li>
+                            <li>☐ Be honest about your abilities</li>
+                            <li>☐ Use prepared phrases</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="action-btn" onclick="stepComplete(4)">✅ I am ready</button>
+            </div>
+
+            <!-- Исходная вкладка "Начало" -->
+            <div class="tab-content" id="initial">
+                <div class="tab-header">
+                    <h2>Planning Your Path</h2>
+                    <p>Tell us about your goals and current situation</p>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="initial-chat">
+                        <div class="message assistant">
+                            <p>Hello! I am the StepToLife assistant. I can help you find a job in Slovakia. How are you?</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="input-group">
+                            <input type="text" id="initial-input" class="chat-input" placeholder="Type a message..." />
+                            <button type="button" class="voice-btn" onclick="startVoiceInput('initial-input')" aria-label="Use voice input">🎤</button>
+                            <button class="send-btn" onclick="sendInitialMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
